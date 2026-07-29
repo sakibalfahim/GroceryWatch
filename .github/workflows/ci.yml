@@ -60,7 +60,8 @@ jobs:
       - name: Pytest
         env:
           DEVICE: cpu
-        run: pytest -q --tb=short
+          PYTHONPATH: .
+        run: pytest
 
   docker:
     name: Docker build

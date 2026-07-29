@@ -43,10 +43,11 @@ jobs:
       - name: Lint + test
         env:
           DEVICE: cpu
+          PYTHONPATH: .
         run: |
           ruff check app scripts tests
           ruff format --check app scripts tests
-          pytest -q --tb=short
+          pytest
 
   publish:
     name: Build & push GHCR image
