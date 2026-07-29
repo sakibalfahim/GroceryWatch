@@ -1,0 +1,113 @@
+name: E2E
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      run_video:
+        description: "Also run video E2E (heavier on CPU)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: e2e-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e-image:
+    name: E2E image audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install CPU PyTorch
+        run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install project + test deps
+        run: |
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Cache HF artifacts
+        id: cache-artifacts
+        uses: actions/cache@v4
+        with:
+          path: artifacts
+          key: gw-artifacts-${{ hashFiles('scripts/download_artifacts.py', 'requirements.txt') }}
+          restore-keys: |
+            gw-artifacts-
+
+      - name: Download HF artifacts
+        if: steps.cache-artifacts.outputs.cache-hit != 'true'
+        env:
+          HF_HUB_ENABLE_HF_TRANSFER: "0"
+        run: python scripts/download_artifacts.py
+
+      - name: Pytest E2E image (exclude video)
+        env:
+          DEVICE: cpu
+          PYTHONPATH: .
+          ARTIFACTS_DIR: artifacts
+        run: pytest -m "e2e and not e2e_video" --override-ini="addopts=-q --tb=short"
+
+  e2e-video:
+    name: E2E video audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    needs: [e2e-image]
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.run_video) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install CPU PyTorch
+        run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install project + test deps
+        run: |
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Cache HF artifacts
+        id: cache-artifacts
+        uses: actions/cache@v4
+        with:
+          path: artifacts
+          key: gw-artifacts-${{ hashFiles('scripts/download_artifacts.py', 'requirements.txt') }}
+          restore-keys: |
+            gw-artifacts-
+
+      - name: Download HF artifacts
+        if: steps.cache-artifacts.outputs.cache-hit != 'true'
+        env:
+          HF_HUB_ENABLE_HF_TRANSFER: "0"
+        run: python scripts/download_artifacts.py
+
+      - name: Pytest E2E video
+        env:
+          DEVICE: cpu
+          PYTHONPATH: .
+          ARTIFACTS_DIR: artifacts
+          VIDEO_FRAME_STRIDE: "30"
+          VIDEO_MAX_FRAMES: "2"
+        run: pytest -m e2e_video --override-ini="addopts=-q --tb=short"

@@ -357,8 +357,9 @@ Upload UI posts to the same audit endpoints and redirects to `/audits/{id}`.
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| **`.github/workflows/ci.yml`** | PR + push to `main`/`master` | **Ruff** lint/format · **Pytest** on Python **3.11 + 3.12** (CPU torch) · **Docker build** (Buildx + GHA cache, no push) |
-| **`.github/workflows/cd.yml`** | Push to `main`/`master`, tags `v*`, or manual | Re-runs lint+test gate · builds & **pushes** multi-tag image to **GHCR** · **attest-build-provenance** for supply-chain attestations |
+| **`.github/workflows/ci.yml`** | PR + push to `main`/`master` | **Ruff** lint/format · **Pytest** on Python **3.11 + 3.12** (fast suite, `not e2e`) · **Docker build** |
+| **`.github/workflows/e2e.yml`** | Push to `main`/`master` + manual | Download HF weights · **image E2E** upload smoke · **video E2E** (capped frames on CPU) |
+| **`.github/workflows/cd.yml`** | Push to `main`/`master`, tags `v*`, or manual | Re-runs lint+fast tests · builds & **pushes** multi-tag image to **GHCR** · provenance attestations |
 
 Local parity:
 
@@ -366,7 +367,8 @@ Local parity:
 pip install -r requirements-dev.txt
 ruff check app scripts tests
 ruff format --check app scripts tests
-pytest
+pytest                          # fast suite (skips e2e by default)
+pytest -m e2e --override-ini="addopts=-q --tb=short"   # needs artifacts/
 ```
 
 ---
@@ -383,6 +385,7 @@ See `.env.example`:
 | `DEVICE` | `cuda` or `cpu` |
 | `YOLO_IMGSZ` / `YOLO_CONF` / `YOLO_IOU` | Detector infer knobs |
 | `YOLO_WORKERS` | Ultralytics dataloader workers at **infer** (prefer `2+`; train used `0` under OOM fear) |
+| `VIDEO_FRAME_STRIDE` / `VIDEO_MAX_FRAMES` | Video sampling (E2E uses a small `VIDEO_MAX_FRAMES` on CPU) |
 
 ---
 

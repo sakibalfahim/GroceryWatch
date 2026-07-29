@@ -21,6 +21,8 @@ YOLO_CONF = float(os.getenv("YOLO_CONF", "0.25"))
 YOLO_IOU = float(os.getenv("YOLO_IOU", "0.5"))
 DEVICE = os.getenv("DEVICE", "cuda")  # cuda | cpu
 YOLO_WORKERS = int(os.getenv("YOLO_WORKERS", "2"))
+VIDEO_FRAME_STRIDE = int(os.getenv("VIDEO_FRAME_STRIDE", "6"))
+VIDEO_MAX_FRAMES = int(os.getenv("VIDEO_MAX_FRAMES", "40"))
 
 DETECTOR_WEIGHTS = ARTIFACTS_DIR / "detector" / "best.pt"
 CLIP_WEIGHTS = ARTIFACTS_DIR / "clip" / "openclip_vitl14_ft.pt"

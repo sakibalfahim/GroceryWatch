@@ -15,7 +15,12 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app import db
-from app.config import OUTPUTS_DIR, ensure_dirs
+from app.config import (
+    OUTPUTS_DIR,
+    VIDEO_FRAME_STRIDE,
+    VIDEO_MAX_FRAMES,
+    ensure_dirs,
+)
 from app.pipeline import (
     artifacts_ready,
     audit_image,
@@ -196,7 +201,11 @@ async def api_audit_video(file: Annotated[UploadFile, File(...)]):
         raise HTTPException(400, f"Unsupported video type: {suffix}")
     path = _save_upload(file, OUTPUTS_DIR / "uploads")
     try:
-        result = audit_video(path, frame_stride=6, max_frames=40)
+        result = audit_video(
+            path,
+            frame_stride=VIDEO_FRAME_STRIDE,
+            max_frames=VIDEO_MAX_FRAMES,
+        )
         payload = _run_and_store("video", file.filename or path.name, result)
         return JSONResponse(payload)
     except Exception as e:

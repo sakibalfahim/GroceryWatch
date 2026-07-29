@@ -37,3 +37,4 @@ def test_no_internal_handoff_or_curation_scripts():
 def test_ci_workflows_exist():
     assert (ROOT / ".github" / "workflows" / "ci.yml").is_file()
     assert (ROOT / ".github" / "workflows" / "cd.yml").is_file()
+    assert (ROOT / ".github" / "workflows" / "e2e.yml").is_file()
