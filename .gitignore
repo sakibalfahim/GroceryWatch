@@ -1,6 +1,6 @@
 # Temporary unsorted dumps only
 data/raw_inbox/
-# Local-only paste regenerations (never ship)
+# Local-only paste regenerations
 data/synthetic/
 
 # Python
