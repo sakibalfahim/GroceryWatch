@@ -22,8 +22,9 @@ permissions:
 
 jobs:
   gate:
-    name: Re-run CI gate before publish
+    name: Re-run full CI gate before publish (unit + E2E)
     runs-on: ubuntu-latest
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,14 +41,35 @@ jobs:
           pip install -r requirements.txt
           pip install -r requirements-dev.txt
           pip install ruff
-      - name: Lint + test
+      - name: Lint + unit tests
         env:
           DEVICE: cpu
           PYTHONPATH: .
         run: |
           ruff check app scripts tests
           ruff format --check app scripts tests
-          pytest
+          pytest -m "not e2e"
+      - name: Cache HF artifacts
+        id: cache-artifacts
+        uses: actions/cache@v4
+        with:
+          path: artifacts
+          key: gw-artifacts-${{ hashFiles('scripts/download_artifacts.py', 'requirements.txt') }}
+          restore-keys: |
+            gw-artifacts-
+      - name: Download HF artifacts
+        if: steps.cache-artifacts.outputs.cache-hit != 'true'
+        env:
+          HF_HUB_ENABLE_HF_TRANSFER: "0"
+        run: python scripts/download_artifacts.py
+      - name: E2E image + video (required for publish)
+        env:
+          DEVICE: cpu
+          PYTHONPATH: .
+          ARTIFACTS_DIR: artifacts
+          VIDEO_FRAME_STRIDE: "30"
+          VIDEO_MAX_FRAMES: "2"
+        run: pytest -m e2e --override-ini="addopts=-q --tb=short"
 
   publish:
     name: Build & push GHCR image

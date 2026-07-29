@@ -357,9 +357,10 @@ Upload UI posts to the same audit endpoints and redirects to `/audits/{id}`.
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| **`.github/workflows/ci.yml`** | PR + push to `main`/`master` | **Ruff** lint/format · **Pytest** on Python **3.11 + 3.12** (fast suite, `not e2e`) · **Docker build** |
-| **`.github/workflows/e2e.yml`** | Push to `main`/`master` + manual | Download HF weights · **image E2E** upload smoke · **video E2E** (capped frames on CPU) |
-| **`.github/workflows/cd.yml`** | Push to `main`/`master`, tags `v*`, or manual | Re-runs lint+fast tests · builds & **pushes** multi-tag image to **GHCR** · provenance attestations |
+| **`.github/workflows/ci.yml`** | PR + push to `main`/`master` | **Ruff** · unit pytest (3.11/3.12) · **required E2E image + video** (HF weights) · Docker build |
+| **`.github/workflows/cd.yml`** | Push to `main`/`master`, tags `v*`, or manual | Full gate again (**unit + E2E**) · then **GHCR** push + provenance |
+
+E2E is part of CI/CD. Unit jobs stay weight-free for speed; E2E jobs download HF artifacts and POST real shelf media into `/api/audit/*`. Docker/publish wait on E2E.
 
 Local parity:
 
@@ -367,8 +368,8 @@ Local parity:
 pip install -r requirements-dev.txt
 ruff check app scripts tests
 ruff format --check app scripts tests
-pytest                          # fast suite (skips e2e by default)
-pytest -m e2e --override-ini="addopts=-q --tb=short"   # needs artifacts/
+pytest -m "not e2e"   # unit only (no weights)
+pytest -m e2e --override-ini="addopts=-q --tb=short"   # needs: python scripts/download_artifacts.py
 ```
 
 ---
