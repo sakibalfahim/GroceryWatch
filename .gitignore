@@ -1,0 +1,27 @@
+# Temporary unsorted dumps only
+data/raw_inbox/
+# Local-only paste regenerations (never ship)
+data/synthetic/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Runtime / local artifacts
+artifacts/
+outputs/
+*.db
+app_data/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

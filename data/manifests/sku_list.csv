@@ -1,0 +1,73 @@
+side,brand,sku_slug,product_name,product_type,status
+olympic,olympic,biscotti,Biscotti,biscuit,done
+olympic,olympic,biscotti_candy_cookies,Biscotti Candy Cookies,candy,done
+olympic,olympic,biscotti_elachi_large,Biscotti Elachi Large,biscuit,done
+olympic,olympic,biscotti_large,Biscotti Large,biscuit,done
+olympic,olympic,bourbon,Bourbon,cookie,done
+olympic,olympic,butter_bite,Butter Bite,biscuit,done
+olympic,olympic,butter_bite_large,Butter Bite Large,biscuit,done
+olympic,olympic,choco_marie,Choco Marie,biscuit,done
+olympic,olympic,chocolate_soft_cake,Chocolate Soft Cake,dry_cake,done
+olympic,olympic,coconut,Coconut,biscuit,done
+olympic,olympic,coconut_large,Coconut Large,biscuit,done
+olympic,olympic,coffeeto,Coffeeto,candy,done
+olympic,olympic,daily_cookies,Daily Cookies,cookie,done
+olympic,olympic,daily_toast,Daily Toast,toast,done
+olympic,olympic,digestive,Digestive,biscuit,done
+olympic,olympic,dry_cake,Dry Cake,dry_cake,done
+olympic,olympic,dry_cake_marble,Dry Cake Marble,dry_cake,done
+olympic,olympic,dry_cake_mini,Dry Cake Mini,dry_cake,done
+olympic,olympic,elachi_plus,Elachi Plus,biscuit,done
+olympic,olympic,energy_plus,Energy Plus,biscuit,done
+olympic,olympic,energy_plus_large,Energy Plus Large,biscuit,done
+olympic,olympic,first_choice,First Choice,biscuit,done
+olympic,olympic,first_choice_large,First Choice Large,biscuit,done
+olympic,olympic,foodie_ramen_creamy_spicy,Foodie Ramen Creamy Spicy,noodles,done
+olympic,olympic,foodie_ramen_hot_spicy,Foodie Ramen Hot Spicy,noodles,done
+olympic,olympic,ghee_soft_cake,Ghee Soft Cake,dry_cake,done
+olympic,olympic,glucose,Glucose,biscuit,done
+olympic,olympic,hello_cookies,Hello Cookies,cookie,done
+olympic,olympic,hello_cookies_mini,Hello Cookies Mini,cookie,done
+olympic,olympic,hilux,Hilux,biscuit,done
+olympic,olympic,kheer_malai,Kheer Malai,biscuit,done
+olympic,olympic,lexus,Lexus,biscuit,done
+olympic,olympic,marie_gold,Marie Gold,biscuit,done
+olympic,olympic,milk_marie,Milk Marie,biscuit,done
+olympic,olympic,milk_plus,Milk Plus,biscuit,done
+olympic,olympic,mojadar,Mojadar,biscuit,done
+olympic,olympic,nutty,Nutty,biscuit,done
+olympic,olympic,nutty_large,Nutty Large,biscuit,done
+olympic,olympic,orange_biscuit,Orange Biscuit,biscuit,done
+olympic,olympic,oreno,Oreno,cookie,done
+olympic,olympic,pizzato,Pizzato,snack,done
+olympic,olympic,potato_plus,Potato Plus,snack,done
+olympic,olympic,premium_toast,Premium Toast,toast,done
+olympic,olympic,rexus,Rexus,biscuit,done
+olympic,olympic,salcoti,Salcoti,biscuit,done
+olympic,olympic,saltes_large,Saltes Large,biscuit,done
+olympic,olympic,tip,Tip,biscuit,done
+olympic,olympic,tip_large,Tip Large,biscuit,done
+competitor,bourbon_lookalike,clone_bourbon,Clone Bourbon,cookie,done
+competitor,dekko,chocomalt,Chocomalt,biscuit,done
+competitor,dekko,dry_cake,Dry Cake,dry_cake,done
+competitor,dekko,great_salt,Great Salt,biscuit,done
+competitor,dekko,honey_kalo_zeera,Honey Kalo Zeera,biscuit,done
+competitor,dekko,horlicks_biscuits,Horlicks Biscuits,biscuit,done
+competitor,energy_lookalike,clone_energy,Clone Energy,biscuit,done
+competitor,haque,chocolate_digestive,Chocolate Digestive,biscuit,done
+competitor,haque,cream_crackers,Cream Crackers,biscuit,done
+competitor,haque,digestive,Digestive,biscuit,done
+competitor,haque,milk_marie,Milk Marie,biscuit,done
+competitor,haque,mr_cookie,Mr Cookie,cookie,done
+competitor,haque,mr_energy,Mr Energy,biscuit,done
+competitor,lexus_lookalike,clone_lexus,Clone Lexus,biscuit,done
+competitor,milk_marie_lookalike,clone_milk_marie,Clone Milk Marie,biscuit,done
+competitor,nabisco,ghee_biscuit,Ghee Biscuit,biscuit,done
+competitor,nabisco,glucose,Glucose,biscuit,done
+competitor,nabisco,pineapple_biscuit,Pineapple Biscuit,biscuit,done
+competitor,nabisco,sweety,Sweety,biscuit,done
+competitor,pran,delight_toast,Delight Toast,toast,done
+competitor,pran,potata,Potata,biscuit,done
+competitor,pran,pran_cookie_jar_coconut,Pran Cookie Jar Coconut,cookie,done
+competitor,pran,pran_cookie_jar_tea,Pran Cookie Jar Tea,cookie,done
+competitor,pran,toast,Toast,toast,done

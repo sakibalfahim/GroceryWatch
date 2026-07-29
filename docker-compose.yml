@@ -1,0 +1,18 @@
+services:
+  grocerywatch:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      HF_REPO: sakibalfahim/grocerywatch-artifacts
+      DEVICE: cpu
+      YOLO_WORKERS: "2"
+    volumes:
+      - gw_artifacts:/app/artifacts
+      - gw_outputs:/app/outputs
+      - gw_data:/app/app_data
+
+volumes:
+  gw_artifacts:
+  gw_outputs:
+  gw_data:

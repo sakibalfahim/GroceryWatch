@@ -1,0 +1,1 @@
+"""GroceryWatch application package."""

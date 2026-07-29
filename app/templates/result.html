@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Audit #{{ audit.id }} — GroceryWatch</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><a href="/">GroceryWatch</a></div>
+    <p class="tag">Audit #{{ audit.id }}</p>
+  </header>
+
+  <main class="wrap">
+    <section class="panel">
+      <h1>{{ audit.source_name }}</h1>
+      <p class="muted">{{ audit.source_type }} · {{ audit.created_at }} · {{ '%.0f'|format(audit.latency_ms) }} ms</p>
+
+      <div class="stats">
+        <div><span class="k">Detections</span><span class="v">{{ audit.n_detections }}</span></div>
+        <div><span class="k">Olympic share</span><span class="v">{{ '%.1f'|format(audit.olympic_pct) }}%</span></div>
+        <div><span class="k">Competitor share</span><span class="v">{{ '%.1f'|format(audit.competitor_pct) }}%</span></div>
+        <div><span class="k">Unknown</span><span class="v">{{ '%.1f'|format(audit.unknown_pct) }}%</span></div>
+        <div><span class="k">Stock-out</span><span class="v">{{ 'yes' if audit.oos else 'no' }}</span></div>
+      </div>
+
+      {% if annotated_video_url %}
+      <h2>Annotated video</h2>
+      <p class="muted">Scrub / play to inspect detections across time.</p>
+      <video class="ann" controls preload="metadata" src="{{ annotated_video_url }}"></video>
+      <p><a href="{{ annotated_video_url }}" download>Download annotated video</a></p>
+      {% endif %}
+
+      {% if annotated_frame_urls and annotated_frame_urls|length > 0 %}
+      <h2>Frame scrubber</h2>
+      <p class="muted">Drag to move frame-by-frame (always works, even if video codec is picky).</p>
+      <img id="scrub-img" class="ann" src="{{ annotated_frame_urls[0].url }}" alt="Annotated frame" />
+      <input id="scrubber" type="range" min="0" max="{{ annotated_frame_urls|length - 1 }}" value="0" step="1" style="width:100%; margin-top:0.75rem;" />
+      <p id="scrub-meta" class="muted"></p>
+      <script>
+        const frames = {{ annotated_frame_urls | tojson }};
+        const img = document.getElementById('scrub-img');
+        const scrub = document.getElementById('scrubber');
+        const meta = document.getElementById('scrub-meta');
+        function show(i) {
+          const f = frames[i];
+          if (!f || !f.url) return;
+          img.src = f.url;
+          const share = f.shelf_share || {};
+          meta.textContent = `Frame ${i + 1}/${frames.length} · dets ${f.n_detections ?? '—'} · Olympic ${(share.olympic_pct ?? 0).toFixed?.(1) ?? share.olympic_pct}% · OOS ${f.oos ? 'yes' : 'no'}`;
+        }
+        scrub.addEventListener('input', () => show(Number(scrub.value)));
+        show(0);
+      </script>
+      {% elif annotated_url %}
+      <h2>Annotated shelf</h2>
+      <img class="ann" src="{{ annotated_url }}" alt="Annotated audit" />
+      {% endif %}
+
+      <h2>JSON metrics</h2>
+      <pre class="status">{{ result_json }}</pre>
+
+      {% if report_md_url %}
+      <p><a href="{{ report_md_url }}">Download markdown report</a></p>
+      {% endif %}
+      <p><a href="/">← New audit</a></p>
+    </section>
+  </main>
+</body>
+</html>

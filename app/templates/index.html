@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GroceryWatch — Market Audit</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">GroceryWatch</div>
+    <p class="tag">Shelf market audit — detect · identify · inventory · report</p>
+  </header>
+
+  <main class="wrap">
+    {% if not artifacts_ready %}
+    <section class="banner warn">
+      <strong>Weights not found locally.</strong>
+      Run <code>python -m scripts.download_artifacts</code> then restart the server.
+    </section>
+    {% endif %}
+
+    <section class="panel">
+      <h1>Run an audit</h1>
+      <p class="muted">Upload a shelf image, a video, or a ZIP of images (batch).</p>
+
+      <div class="grid3">
+        <form class="card-form" action="/api/audit/image" method="post" enctype="multipart/form-data" id="form-image">
+          <h2>Image</h2>
+          <input type="file" name="file" accept="image/*" required />
+          <button type="submit" {% if not artifacts_ready %}disabled{% endif %}>Audit image</button>
+        </form>
+
+        <form class="card-form" action="/api/audit/video" method="post" enctype="multipart/form-data" id="form-video">
+          <h2>Video</h2>
+          <input type="file" name="file" accept="video/*" required />
+          <button type="submit" {% if not artifacts_ready %}disabled{% endif %}>Audit video</button>
+        </form>
+
+        <form class="card-form" action="/api/audit/batch" method="post" enctype="multipart/form-data" id="form-batch">
+          <h2>Batch ZIP</h2>
+          <input type="file" name="file" accept=".zip" required />
+          <button type="submit" {% if not artifacts_ready %}disabled{% endif %}>Audit batch</button>
+        </form>
+      </div>
+
+      <pre id="status" class="status hidden"></pre>
+    </section>
+
+    <section class="panel">
+      <h1>Recent audits</h1>
+      {% if recent %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>When (UTC)</th><th>Type</th><th>Source</th>
+            <th>Dets</th><th>Olympic%</th><th>Comp%</th><th>OOS</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in recent %}
+          <tr>
+            <td>{{ a.id }}</td>
+            <td>{{ a.created_at }}</td>
+            <td>{{ a.source_type }}</td>
+            <td>{{ a.source_name }}</td>
+            <td>{{ a.n_detections }}</td>
+            <td>{{ '%.1f'|format(a.olympic_pct) }}</td>
+            <td>{{ '%.1f'|format(a.competitor_pct) }}</td>
+            <td>{{ 'yes' if a.oos else 'no' }}</td>
+            <td><a href="/audits/{{ a.id }}">view</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="muted">No audits yet.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <script>
+    async function handle(form) {
+      const status = document.getElementById('status');
+      status.classList.remove('hidden');
+      status.textContent = 'Running audit…';
+      const fd = new FormData(form);
+      const res = await fetch(form.action, { method: 'POST', body: fd });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        status.textContent = 'Error: ' + (data.detail || res.statusText);
+        return;
+      }
+      if (data.audit_id) {
+        window.location.href = '/audits/' + data.audit_id;
+        return;
+      }
+      // batch response
+      status.textContent = JSON.stringify(data, null, 2);
+    }
+    ['form-image', 'form-video', 'form-batch'].forEach(id => {
+      const f = document.getElementById(id);
+      f.addEventListener('submit', (e) => { e.preventDefault(); handle(f); });
+    });
+  </script>
+</body>
+</html>
